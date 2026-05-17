@@ -1,6 +1,4 @@
-(async function() {
-  await API.init();
-
+(function() {
   const App = {
     currentView: 'dashboard',
     currentGroup: null,

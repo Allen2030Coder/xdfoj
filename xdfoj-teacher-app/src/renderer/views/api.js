@@ -1,11 +1,10 @@
 const API = {
-  baseUrl: '',
+  baseUrl: 'https://code.xdf.cn',
 
-  async init() {
-    if (window.electronAPI) {
-      this.baseUrl = await window.electronAPI.getApiBaseUrl();
-    } else {
-      this.baseUrl = 'https://code.xdf.cn';
+  init() {
+    const savedUrl = localStorage.getItem('xdfoj_api_url');
+    if (savedUrl) {
+      this.baseUrl = savedUrl;
     }
   },
 
@@ -15,6 +14,11 @@ const API = {
 
   setToken(token) {
     localStorage.setItem('xdfoj_token', token);
+  },
+
+  setApiUrl(url) {
+    this.baseUrl = url;
+    localStorage.setItem('xdfoj_api_url', url);
   },
 
   clearToken() {
@@ -45,12 +49,19 @@ const API = {
 
     try {
       const response = await fetch(url, options);
-      const data = await response.json();
+      let data;
+      try {
+        data = await response.json();
+      } catch (e) {
+        data = null;
+      }
 
       if (response.ok && data) {
         return data;
+      } else if (response.ok) {
+        return { status: 200, data: null };
       } else {
-        throw new Error(data.msg || data.message || '请求失败');
+        throw new Error(data?.msg || data?.message || `请求失败 (${response.status})`);
       }
     } catch (error) {
       console.error('API Error:', error);
@@ -71,21 +82,18 @@ const API = {
   },
 
   async getTrainingList(params = {}) {
-    const query = new URLSearchParams({
-      limit: params.limit || 20,
-      currentPage: params.currentPage || 1,
-      ...params
-    }).toString();
-    return this.request(`/api/oj/get-training-list?${query}`);
+    const queryParams = new URLSearchParams();
+    queryParams.append('limit', params.limit || 20);
+    queryParams.append('currentPage', params.currentPage || 1);
+    if (params.keyword) queryParams.append('keyword', params.keyword);
+    return this.request(`/api/oj/get-training-list?${queryParams.toString()}`);
   },
 
   async getGroupTrainingList(gid, params = {}) {
-    const query = new URLSearchParams({
-      limit: params.limit || 20,
-      currentPage: params.currentPage || 1,
-      ...params
-    }).toString();
-    return this.request(`/api/oj/group/get-training-list?gid=${gid}&${query}`);
+    const queryParams = new URLSearchParams();
+    queryParams.append('limit', params.limit || 50);
+    queryParams.append('currentPage', params.currentPage || 1);
+    return this.request(`/api/oj/group/get-training-list?gid=${gid}&${queryParams.toString()}`);
   },
 
   async getTrainingDetail(tid) {
@@ -105,21 +113,18 @@ const API = {
   },
 
   async getContestList(params = {}) {
-    const query = new URLSearchParams({
-      limit: params.limit || 20,
-      currentPage: params.currentPage || 1,
-      ...params
-    }).toString();
-    return this.request(`/api/oj/get-contest-list?${query}`);
+    const queryParams = new URLSearchParams();
+    queryParams.append('limit', params.limit || 20);
+    queryParams.append('currentPage', params.currentPage || 1);
+    if (params.keyword) queryParams.append('keyword', params.keyword);
+    return this.request(`/api/oj/get-contest-list?${queryParams.toString()}`);
   },
 
   async getGroupContestList(gid, params = {}) {
-    const query = new URLSearchParams({
-      limit: params.limit || 20,
-      currentPage: params.currentPage || 1,
-      ...params
-    }).toString();
-    return this.request(`/api/oj/group/get-contest-list?gid=${gid}&${query}`);
+    const queryParams = new URLSearchParams();
+    queryParams.append('limit', params.limit || 50);
+    queryParams.append('currentPage', params.currentPage || 1);
+    return this.request(`/api/oj/group/get-contest-list?gid=${gid}&${queryParams.toString()}`);
   },
 
   async getContestInfo(cid) {
@@ -139,13 +144,11 @@ const API = {
   },
 
   async getProblemList(params = {}) {
-    const query = new URLSearchParams({
-      limit: params.limit || 20,
-      currentPage: params.currentPage || 1,
-      keyword: params.keyword || '',
-      ...params
-    }).toString();
-    return this.request(`/api/oj/get-problem-list?${query}`);
+    const queryParams = new URLSearchParams();
+    queryParams.append('limit', params.limit || 50);
+    queryParams.append('currentPage', params.currentPage || 1);
+    if (params.keyword) queryParams.append('keyword', params.keyword);
+    return this.request(`/api/oj/get-problem-list?${queryParams.toString()}`);
   },
 
   async getProblemDetail(problemId) {
@@ -153,30 +156,25 @@ const API = {
   },
 
   async getGroupMemberList(gid, params = {}) {
-    const query = new URLSearchParams({
-      limit: params.limit || 50,
-      currentPage: params.currentPage || 1,
-      ...params
-    }).toString();
-    return this.request(`/api/oj/group/get-member-list?gid=${gid}&${query}`);
+    const queryParams = new URLSearchParams();
+    queryParams.append('limit', params.limit || 50);
+    queryParams.append('currentPage', params.currentPage || 1);
+    return this.request(`/api/oj/group/get-member-list?gid=${gid}&${queryParams.toString()}`);
   },
 
   async getSubmissionList(params = {}) {
-    const query = new URLSearchParams({
-      onlyMine: params.onlyMine || false,
-      limit: params.limit || 50,
-      currentPage: params.currentPage || 1,
-      ...params
-    }).toString();
-    return this.request(`/api/oj/get-submission-list?${query}`);
+    const queryParams = new URLSearchParams();
+    queryParams.append('onlyMine', params.onlyMine || false);
+    queryParams.append('limit', params.limit || 50);
+    queryParams.append('currentPage', params.currentPage || 1);
+    if (params.problemId) queryParams.append('problemID', params.problemId);
+    return this.request(`/api/oj/get-submission-list?${queryParams.toString()}`);
   },
 
   async getContestSubmissions(cid, params = {}) {
-    const query = new URLSearchParams({
-      onlyMine: params.onlyMine || false,
-      ...params
-    }).toString();
-    return this.request(`/api/oj/contest-submissions?cid=${cid}&${query}`);
+    const queryParams = new URLSearchParams();
+    queryParams.append('onlyMine', params.onlyMine || false);
+    return this.request(`/api/oj/contest-submissions?cid=${cid}&${queryParams.toString()}`);
   },
 
   async getSubmissionDetail(submitId) {
@@ -188,4 +186,5 @@ const API = {
   }
 };
 
+API.init();
 window.API = API;

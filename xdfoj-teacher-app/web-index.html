@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XDFOJ Teacher - Web版</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/components.css">
+</head>
+<body>
+  <div id="app">
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="8" fill="#667eea"/>
+            <path d="M8 12h16M8 16h12M8 20h8" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1 class="app-title">XDFOJ Teacher</h1>
+      </div>
+      <div class="header-right">
+        <div class="user-info" id="userInfo">
+          <span class="user-name" id="userName">未登录</span>
+          <div class="user-avatar" id="userAvatar">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/>
+              <path d="M4 20c0-4 4-6 8-6s8 2 8 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="sidebar" id="sidebar">
+      <div class="nav-section">
+        <div class="nav-item active" data-view="dashboard" id="navDashboard">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <rect x="2" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="11" y="2" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="2" y="11" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="11" y="11" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+          <span>控制台</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">作业管理</div>
+        <div class="nav-item" data-view="trainings" id="navTrainings">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M4 3h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2z" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M7 7h6M7 10h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span>训练列表</span>
+        </div>
+        <div class="nav-item" data-view="contests" id="navContests">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M10 2l2.5 5 5.5.8-4 3.9.9 5.5L10 14.5 5.1 17.2l.9-5.5L2 7.8l5.5-.8L10 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+          <span>比赛列表</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">题库</div>
+        <div class="nav-item" data-view="problems" id="navProblems">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <rect x="3" y="2" width="14" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M7 7l2 2-2 2M10 13h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>题目管理</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">学生</div>
+        <div class="nav-item" data-view="students" id="navStudents">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M2 17c0-3.3 2.7-5 6-5s6 1.7 6 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M14 8l4 4M18 8l-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>学生管理</span>
+        </div>
+        <div class="nav-item" data-view="submissions" id="navSubmissions">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M4 14l4-4 3 3 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 6h4v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>提交记录</span>
+        </div>
+      </div>
+
+      <div class="nav-section nav-bottom">
+        <div class="nav-item" data-view="settings" id="navSettings">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <circle cx="10" cy="10" r="3" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span>设置</span>
+        </div>
+      </div>
+    </nav>
+
+    <main class="main-content" id="mainContent">
+      <div class="view" id="viewDashboard">
+        <div class="view-header">
+          <h2>控制台</h2>
+          <p class="view-subtitle">欢迎使用 XDFOJ 教师端</p>
+        </div>
+        <div class="dashboard-grid">
+          <div class="stat-card">
+            <div class="stat-icon training-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M4 4h16v16H4z" stroke="currentColor" stroke-width="2"/>
+                <path d="M8 8h8M8 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="statTrainings">-</span>
+              <span class="stat-label">训练总数</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon contest-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1 3-6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="statContests">-</span>
+              <span class="stat-label">比赛总数</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon student-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/>
+                <path d="M4 20c0-4 4-6 8-6s8 2 8 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="statStudents">-</span>
+              <span class="stat-label">学生总数</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon submission-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M5 13l4-4 4 4 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value" id="statSubmissions">-</span>
+              <span class="stat-label">今日提交</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <h3>快捷操作</h3>
+          <div class="action-buttons">
+            <button class="action-btn" id="btnNewTraining">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              新建训练
+            </button>
+            <button class="action-btn" id="btnNewContest">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              新建比赛
+            </button>
+            <button class="action-btn" id="btnViewSubmissions">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path d="M4 14l4-4 3 3 6-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              查看提交
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="view hidden" id="viewTrainings">
+        <div class="view-header">
+          <h2>训练列表</h2>
+          <div class="view-actions">
+            <button class="btn btn-primary" id="btnCreateTraining">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              新建训练
+            </button>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <circle cx="7" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10 10l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <input type="text" placeholder="搜索训练名称..." id="trainingSearch">
+          </div>
+        </div>
+        <div class="data-table-container">
+          <table class="data-table" id="trainingsTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>训练名称</th>
+                <th>分类</th>
+                <th>题目数</th>
+                <th>开始时间</th>
+                <th>结束时间</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="trainingsTableBody">
+              <tr class="loading-row">
+                <td colspan="8">
+                  <div class="loading-spinner"></div>
+                  请先在设置中配置 Token
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="view hidden" id="viewContests">
+        <div class="view-header">
+          <h2>比赛列表</h2>
+          <div class="view-actions">
+            <button class="btn btn-primary" id="btnCreateContest">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              新建比赛
+            </button>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <circle cx="7" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10 10l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <input type="text" placeholder="搜索比赛名称..." id="contestSearch">
+          </div>
+        </div>
+        <div class="data-table-container">
+          <table class="data-table" id="contestsTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>比赛名称</th>
+                <th>题目数</th>
+                <th>开始时间</th>
+                <th>结束时间</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="contestsTableBody">
+              <tr class="loading-row">
+                <td colspan="7">
+                  <div class="loading-spinner"></div>
+                  请先在设置中配置 Token
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="view hidden" id="viewProblems">
+        <div class="view-header">
+          <h2>题目管理</h2>
+        </div>
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <circle cx="7" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10 10l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <input type="text" placeholder="搜索题目标题..." id="problemSearch">
+          </div>
+        </div>
+        <div class="data-table-container">
+          <table class="data-table" id="problemsTable">
+            <thead>
+              <tr>
+                <th>题目ID</th>
+                <th>标题</th>
+                <th>难度</th>
+                <th>通过率</th>
+                <th>标签</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="problemsTableBody">
+              <tr class="loading-row">
+                <td colspan="6">
+                  <div class="loading-spinner"></div>
+                  请先在设置中配置 Token
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="view hidden" id="viewStudents">
+        <div class="view-header">
+          <h2>学生管理</h2>
+        </div>
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <circle cx="7" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10 10l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <input type="text" placeholder="搜索学生姓名或学号..." id="studentSearch">
+          </div>
+        </div>
+        <div class="data-table-container">
+          <table class="data-table" id="studentsTable">
+            <thead>
+              <tr>
+                <th>学号</th>
+                <th>姓名</th>
+                <th>班级</th>
+                <th>提交数</th>
+                <th>通过数</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody">
+              <tr class="loading-row">
+                <td colspan="6">
+                  <div class="loading-spinner"></div>
+                  请先在设置中配置 Token
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="view hidden" id="viewSubmissions">
+        <div class="view-header">
+          <h2>提交记录</h2>
+        </div>
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <circle cx="7" cy="7" r="4" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10 10l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <input type="text" placeholder="搜索学生或题目..." id="submissionSearch">
+          </div>
+          <select id="submissionStatus" class="filter-select">
+            <option value="">全部状态</option>
+            <option value="Accepted">通过</option>
+            <option value="Wrong Answer">错误</option>
+            <option value="Time Limit Exceeded">超时</option>
+          </select>
+        </div>
+        <div class="data-table-container">
+          <table class="data-table" id="submissionsTable">
+            <thead>
+              <tr>
+                <th>提交ID</th>
+                <th>学生</th>
+                <th>题目</th>
+                <th>结果</th>
+                <th>语言</th>
+                <th>耗时</th>
+                <th>提交时间</th>
+              </tr>
+            </thead>
+            <tbody id="submissionsTableBody">
+              <tr class="loading-row">
+                <td colspan="7">
+                  <div class="loading-spinner"></div>
+                  请先在设置中配置 Token
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="view hidden" id="viewSettings">
+        <div class="view-header">
+          <h2>设置</h2>
+        </div>
+        <div class="settings-content">
+          <div class="settings-section">
+            <h3>账号设置</h3>
+            <div class="settings-item">
+              <label>Token</label>
+              <input type="password" id="settingToken" placeholder="输入你的登录 Token">
+              <button class="btn btn-secondary" id="btnSaveToken">保存</button>
+            </div>
+            <p style="color: var(--text-muted); font-size: 12px; margin-top: 8px;">
+              Token 可从 code.xdf.cn 登录后，在开发者工具的 localStorage 中获取
+            </p>
+          </div>
+          <div class="settings-section">
+            <h3>API 设置</h3>
+            <div class="settings-item">
+              <label>API 地址</label>
+              <input type="text" id="settingApiUrl" placeholder="https://code.xdf.cn" value="https://code.xdf.cn">
+              <button class="btn btn-secondary" id="btnSaveApiUrl">保存</button>
+            </div>
+          </div>
+          <div class="settings-section">
+            <h3>关于</h3>
+            <div class="about-info">
+              <p>XDFOJ Teacher Web版 v1.0.0</p>
+              <p>基于 code.xdf.cn 在线判题系统</p>
+              <p style="margin-top: 12px; color: var(--accent-warning);">
+                提示：由于跨域限制，部分功能需要在浏览器扩展或代理环境下使用
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="modal-overlay hidden" id="modalOverlay">
+      <div class="modal" id="modal">
+        <div class="modal-header">
+          <h3 id="modalTitle">标题</h3>
+          <button class="modal-close" id="modalClose">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer" id="modalFooter"></div>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+  </div>
+
+  <script src="views/api.js"></script>
+  <script src="views/app.js"></script>
+</body>
+</html>
